@@ -152,6 +152,13 @@ pub fn run_service_process(
     }
 
     let mut event_loop = EventLoopBuilder::<PlatformEvent>::with_user_event().build();
+    #[cfg(target_os = "macos")]
+    {
+        use tao::platform::macos::{ActivationPolicy, EventLoopExtMacOS};
+
+        event_loop.set_activation_policy(ActivationPolicy::Prohibited);
+        event_loop.set_activate_ignoring_other_apps(false);
+    }
     let controller = ShortcutController::active(event_loop.create_proxy());
     let backend = Arc::new(SystemClipboardBackend::with_shortcut(controller.clone()));
     let hotkey_proxy = event_loop.create_proxy();
